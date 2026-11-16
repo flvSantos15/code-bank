@@ -1,15 +1,20 @@
 package usecase
 
 import (
+	"encoding/json"
 	"time"
 
 	"github.com/flvsantos15/code-bank-golang/domain"
 	"github.com/flvsantos15/code-bank-golang/dto"
+	"github.com/flvsantos15/code-bank-golang/infrastructure/kafka"
 )
 
 type UseCaseTransaction struct {
 	TransactionRepository domain.TransactionRepository
+	KafkaProducer         kafka.KafkaProducer
 }
+
+// Parei em 38.26 da aula de Kafka
 
 func NewUseCaseTransaction(transactionRepository domain.TransactionRepository) UseCaseTransaction {
 	return UseCaseTransaction{TransactionRepository: transactionRepository}
@@ -29,6 +34,17 @@ func (u UseCaseTransaction) ProcessTransaction(transactionDto dto.Transaction) (
 	t.ProcessAndValidate(creditCard)
 
 	err = u.TransactionRepository.SaveTransaction(*t, *creditCard)
+	if err != nil {
+		return domain.Transaction{}, err
+	}
+
+	transactionDto.ID = t.ID
+	transactionDto.CreatedAt = t.CreatedAt
+	transactionJson, err := json.Marshal(transactionDto)
+	if err != nil {
+		return domain.Transaction{}, err
+	}
+	err = u.KafkaProducer.Publish(string(transactionJson), "payments")
 	if err != nil {
 		return domain.Transaction{}, err
 	}
