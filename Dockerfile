@@ -10,6 +10,7 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     build-essential \
     protobuf-compiler \
+    libprotobuf-dev \
     librdkafka-dev \
     wget \
     ca-certificates && \

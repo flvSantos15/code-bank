@@ -5,12 +5,12 @@ option go_package = "grpc/pb";
 import "google/protobuf/empty.proto";
 
 service PaymentService {
-  rpc Payment(PyamentRequest) returns (google.protobuf.Empty) {}
+  rpc Payment(PaymentRequest) returns (google.protobuf.Empty) {}
 }
 
-message PyamentRequest = {
+message PaymentRequest {
   CreditCard creditCard = 1;
-  double amout = 2;
+  double amount = 2;
   string store = 3;
   string description = 4;
 }
@@ -18,7 +18,7 @@ message PyamentRequest = {
 message CreditCard {
   string name = 1;
   string number = 2;
-  int322 expirationMonth = 3;
+  int32 expirationMonth = 3;
   int32 expirationYear = 4;
   int32 cvv = 5;
 }
