@@ -14,7 +14,7 @@ type UseCaseTransaction struct {
 	KafkaProducer         kafka.KafkaProducer
 }
 
-// Parei em 38.26 da aula de Kafka
+// Parei em 1.05.06 da aula de Kafka
 
 func NewUseCaseTransaction(transactionRepository domain.TransactionRepository) UseCaseTransaction {
 	return UseCaseTransaction{TransactionRepository: transactionRepository}
