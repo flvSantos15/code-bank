@@ -5,6 +5,7 @@ go 1.25.14
 require (
 	github.com/confluentinc/confluent-kafka-go v1.9.2
 	github.com/golang/protobuf v1.5.2
+	github.com/joho/godotenv v1.5.1
 	github.com/lib/pq v1.12.3
 	github.com/satori/go.uuid v1.2.0
 	google.golang.org/grpc v1.46.0

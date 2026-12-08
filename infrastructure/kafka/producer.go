@@ -10,7 +10,7 @@ func NewKafkaProducer() KafkaProducer {
 	return KafkaProducer{}
 }
 
-func (k *KafkaProducer) SetutProducer(bootstarpServer string) {
+func (k *KafkaProducer) SetupProducer(bootstarpServer string) {
 	configMap := &ckafka.ConfigMap{
 		"bootstrap.servers": bootstarpServer,
 	}
