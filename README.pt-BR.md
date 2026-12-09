@@ -8,6 +8,10 @@ O CodeBank é um projeto de estudo que simula como um backend processa pagamento
 
 O serviço recebe uma solicitação de pagamento, consulta o cartão e aplica as regras da transação. Em seguida, registra a transação no PostgreSQL e publica uma mensagem no Apache Kafka para que outros serviços possam reagir à transação.
 
+![Animação do fluxo de pagamento do CodeBank e do estado atual do checkout](docs/codebank-flow-pt-BR.gif)
+
+A animação acompanha um pagamento fictício enviado diretamente ao serviço Go via gRPC. No código do checkout, os handlers de produtos e pedidos do NestJS ainda retornam respostas provisórias, e o módulo da aplicação importa um resolver de produtos ausente no repositório.
+
 ## Tecnologias
 
 | Tecnologia | Papel no projeto |
@@ -26,5 +30,6 @@ O serviço recebe uma solicitação de pagamento, consulta o cartão e aplica as
 | [`codebank/`](codebank/) | Serviço de pagamentos em Go com API gRPC. |
 | [`apache-kafka/`](apache-kafka/) | Ambiente local com Kafka, Kafka Connect, Elasticsearch e Kibana. |
 | [`checkout-app-next/`](checkout-app-next/README.md) | Loja em Next.js para navegar pelo catálogo, criar pedidos e consultar o status. Usa uma API HTTP da loja e pode exibir um catálogo de exemplo quando a API está indisponível. |
+| [`checkout-api-nest/`](checkout-api-nest/README.md) | Estrutura inicial da API HTTP em NestJS para produtos e pedidos. |
 
 Consulte o [guia de execução local](COMO-RODAR.md) para iniciar o serviço de pagamentos e testar uma transação. Para executar o checkout e configurar a API da loja, consulte o [README do checkout](checkout-app-next/README.md).
