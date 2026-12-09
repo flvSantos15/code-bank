@@ -8,7 +8,7 @@ import { type FormEvent, useState } from "react";
 
 const fieldClass = "mt-1 block w-full rounded-md border border-foreground/20 bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
-export default function OrderForm({ productId }: { productId: string }) {
+export function OrderForm({ productId }: { productId: string }) {
   const router = useRouter();
   const { enqueueSnackbar } = useSnackbar();
   const [pending, setPending] = useState(false);

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import { getProduct } from "../get-product";
-import OrderForm from "./order-form";
+import { OrderForm } from "./order-form";
 
 export const metadata: Metadata = {
   title: "Pagamento",
