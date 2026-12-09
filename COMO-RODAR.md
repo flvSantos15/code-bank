@@ -87,6 +87,18 @@ Para conferir o registro no banco:
   -c 'SELECT amount, status, store, created_at FROM public.transactions ORDER BY created_at DESC LIMIT 10;')
 ```
 
+## Subir a API do checkout
+
+Com o PostgreSQL do CodeBank em execução, suba o checkout:
+
+```bash
+test -f checkout-api-nest/.env || cp checkout-api-nest/.env.example checkout-api-nest/.env
+(cd checkout-api-nest && docker compose up -d --build --remove-orphans)
+(cd checkout-api-nest && docker compose logs --tail=100 app)
+```
+
+O checkout aguarda a porta `5432` do CodeBank em `host.docker.internal`. Se você já tiver um `.env` do checkout com `TYPEORM_HOST=db` e `TYPEORM_DATABASE=store`, atualize esses valores para `host.docker.internal` e `codebank`. A opção `--remove-orphans` remove os contêineres dos antigos serviços do checkout.
+
 ## Consultar serviços e logs
 
 | Serviço | Endereço |
@@ -117,6 +129,7 @@ Se editar o arquivo `.proto`, regenere o código Go antes de reiniciar o servido
 Encerre o `go run` com `Ctrl+C`. Depois, pare os containers:
 
 ```bash
+(cd checkout-api-nest && docker compose stop)
 (cd codebank && docker compose stop)
 (cd apache-kafka && docker compose stop)
 ```
