@@ -1,4 +1,4 @@
-import { products } from "@/shared/constants/products-fake-date";
+import { products } from "@/shared/constants/products-fake-data";
 import { Product } from "@/shared/models/product.model";
 import type { NextApiRequest, NextApiResponse } from "next";
 

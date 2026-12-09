@@ -1,69 +1,87 @@
+import { products as exampleProducts } from "@/shared/constants/products-fake-data";
+import type { Product } from "@/shared/models/product.model";
+import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
-export default function Home() {
+export const metadata: Metadata = {
+  title: "Listagem de produtos",
+};
+
+async function getProducts(): Promise<{ products: Product[]; usingExamples: boolean }> {
+  await connection();
+
+  const apiUrl = process.env.NEXT_PUBLIC_STORE_API_URL;
+  if (apiUrl) {
+    try {
+      const response = await fetch(`${apiUrl.replace(/\/+$/, "")}/products`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      });
+
+      if (response.ok) {
+        const products = await response.json();
+        if (Array.isArray(products)) {
+          return { products, usingExamples: false };
+        }
+      }
+    } catch (error) {
+      console.error("Falha ao consultar a API de produtos.", error);
+    }
+  }
+
+  return { products: exampleProducts, usingExamples: true };
+}
+
+async function ProductsList() {
+  const { products, usingExamples } = await getProducts();
+
   return (
-    <div className="flex flex-1 flex-col items-center justify-center font-sans">
-      <main className="flex w-full max-w-3xl flex-1 flex-col items-center justify-between px-16 py-32 sm:items-start">
-        <Image
-          className="h-5 w-[100px] invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight">
-            To get started, edit the{" "}
-            <code className="rounded bg-foreground/10 px-1.5 py-0.5 font-mono text-[0.9em]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-muted">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-foreground"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-foreground"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-primary-foreground transition-colors hover:bg-primary/85 md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="h-[14px] w-4 invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-foreground/15 px-5 transition-colors hover:bg-foreground/10 md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <>
+      {usingExamples && (
+        <p className="mb-6 text-sm text-muted">Exibindo produtos de exemplo.</p>
+      )}
+      {products.length === 0 ? (
+        <p className="text-muted">Nenhum produto disponível.</p>
+      ) : (
+        <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3">
+          {products.map((product) => (
+            <li key={product.id} className="flex flex-col overflow-hidden rounded-lg bg-foreground/5 ring-1 ring-foreground/10">
+              <div className="relative aspect-video bg-foreground/10">
+                <Image
+                  src={product.image_url}
+                  alt=""
+                  fill
+                  unoptimized
+                  className="object-cover"
+                />
+              </div>
+              <div className="flex flex-1 flex-col items-start gap-4 p-4">
+                <h2 className="text-xl font-semibold">{product.name}</h2>
+                <Link
+                  href={`/products/${encodeURIComponent(product.slug)}`}
+                  className="mt-auto rounded-md px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  Detalhes
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+export default function ProductsListPage() {
+  return (
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <h1 className="mb-6 text-3xl font-semibold">Produtos</h1>
+      <Suspense fallback={<p className="text-muted">Carregando produtos…</p>}>
+        <ProductsList />
+      </Suspense>
+    </main>
   );
 }
