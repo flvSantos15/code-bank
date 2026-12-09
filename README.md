@@ -19,6 +19,12 @@ The service receives a payment request, looks up the card, and applies the trans
 | Kafka Connect, Elasticsearch, and Kibana | Provide a local environment for exploring how Kafka data can be indexed, searched, and visualized. |
 | Docker and Docker Compose | Run the backend and its supporting services locally. |
 
-The [payment backend](codebank/) and the [Kafka environment](apache-kafka/) are organized in separate directories.
+## Repository structure
 
-See the [local setup guide (Portuguese)](COMO-RODAR.md) for startup and testing instructions.
+| Directory | Purpose |
+| --- | --- |
+| [`codebank/`](codebank/) | Go payment service with a gRPC API. |
+| [`apache-kafka/`](apache-kafka/) | Local Kafka, Kafka Connect, Elasticsearch, and Kibana environment. |
+| [`checkout-app-next/`](checkout-app-next/README.md) | Next.js storefront for browsing products, placing orders, and viewing order status. It uses an HTTP store API and can display a sample catalog when the API is unavailable. |
+
+See the [local setup guide (Portuguese)](COMO-RODAR.md) to run the payment service and test a transaction. For checkout setup and API configuration, see the [checkout README (Portuguese)](checkout-app-next/README.md).

@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Checkout App
 
-## Getting Started
+[Voltar ao README do CodeBank](../README.pt-BR.md)
 
-First, run the development server:
+Interface de loja em Next.js e TypeScript para navegar pelo catálogo, enviar um pedido com cartão de crédito e acompanhar seu status. O catálogo pode usar produtos de exemplo quando a API da loja estiver indisponível. A criação e a consulta de pedidos exigem a API HTTP da loja.
+
+## Executar com Docker Compose
+
+A partir da raiz do repositório, execute:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd checkout-app-next
+docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse [http://localhost:3001](http://localhost:3001). Na primeira execução, o serviço copia `.env.example` para `.env`, caso o arquivo ainda não exista, e instala as dependências com `npm ci`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Executar com npm
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Use Node.js 24, a mesma versão principal da imagem Docker. A partir da raiz do repositório, execute:
 
-## Learn More
+```bash
+cd checkout-app-next
+npm ci
+npm run dev -- --port 3001
+```
 
-To learn more about Next.js, take a look at the following resources:
+Acesse [http://localhost:3001](http://localhost:3001). O comando usa a porta 3001 para deixar a porta 3000 livre para a API da loja.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Configurar a API da loja
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Defina `NEXT_PUBLIC_STORE_API_URL` no arquivo `.env` do checkout e reinicie o servidor Next.js. Para executar o checkout com npm e a API na porta 3000 da mesma máquina, use:
 
-## Deploy on Vercel
+```dotenv
+NEXT_PUBLIC_STORE_API_URL=http://localhost:3000
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+No Docker Compose, o arquivo de exemplo usa `http://host.docker.internal:3000`. Para completar uma compra, escolha uma URL acessível pelo servidor Next.js e pelo navegador. Se o navegador não resolver o endereço do exemplo, use um endereço da máquina que os dois consigam acessar. Quando a API estiver em outra origem, configure o CORS da API para aceitar requisições do checkout.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+A API HTTP da loja é uma dependência separada do [serviço de pagamentos gRPC](../codebank/README.md). O checkout usa os seguintes endpoints:
+
+| Endpoint | Uso |
+| --- | --- |
+| `GET /products` | Carrega o catálogo. |
+| `GET /products/{slug}` | Carrega os detalhes do produto. |
+| `POST /orders` | Cria um pedido e retorna seu identificador. |
+| `GET /orders/{id}` | Carrega os itens e o status do pedido. |
+
+Para testar o fluxo, abra um produto, preencha o formulário com dados fictícios e envie o pedido. Após a criação, o checkout abre a página de detalhes do pedido.
+
+## Scripts
+
+| Comando | Uso |
+| --- | --- |
+| `npm run dev` | Inicia o servidor de desenvolvimento. |
+| `npm run lint` | Executa o ESLint. |
+| `npm run build` | Gera o build de produção. |
+| `npm start` | Inicia o servidor com o build de produção. |
